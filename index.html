@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaidyaPath — Ayurvedic Practice Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sage:#4a7c59;--sage-light:#e8f0eb;--sage-mid:#9bbfa8;--sage-dark:#2d5240;
+  --saffron:#d4853a;--saffron-light:#fdf3e7;--saffron-mid:#f0b97d;
+  --cream:#faf8f3;--cream-dark:#f0ece0;--cream-deeper:#e6dfcc;
+  --earth:#6b5240;--earth-light:#f5efe9;
+  --gold:#b8960c;--gold-light:#fef9e7;
+  --text-primary:#1a2016;--text-secondary:#4a5240;--text-muted:#8a9280;
+  --border:#ddd8cc;--border-light:#eae6dd;
+  --white:#ffffff;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:24px;
+  --shadow-sm:0 1px 4px rgba(44,60,32,0.07);
+  --shadow-md:0 4px 20px rgba(44,60,32,0.10);
+  --shadow-lg:0 12px 40px rgba(44,60,32,0.14);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-primary);line-height:1.6;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif}
+
+/* NAV */
+nav{background:var(--white);border-bottom:1px solid var(--border-light);position:sticky;top:0;z-index:100;padding:0 2rem}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:64px;gap:2rem}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:36px;height:36px;background:var(--sage);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;color:#fff;font-size:18px;font-weight:600;font-style:italic}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--text-primary)}
+.logo-text span{color:var(--sage)}
+.nav-links{display:flex;gap:0;margin-left:1rem;flex:1}
+.nav-links a{text-decoration:none;color:var(--text-secondary);font-size:13.5px;padding:6px 14px;border-radius:var(--radius-sm);transition:all .2s;font-weight:400;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{background:var(--sage-light);color:var(--sage-dark)}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.btn-ghost{padding:7px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;cursor:pointer;font-size:13px;color:var(--text-secondary);font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-ghost:hover{background:var(--cream-dark)}
+.btn-primary{padding:8px 20px;border:none;border-radius:var(--radius-sm);background:var(--sage);cursor:pointer;font-size:13px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .2s}
+.btn-primary:hover{background:var(--sage-dark)}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* DASHBOARD */
+.dash-hero{background:linear-gradient(135deg,var(--sage-dark) 0%,var(--sage) 60%,#5d9470 100%);padding:3rem 2rem 2.5rem;color:#fff;position:relative;overflow:hidden}
+.dash-hero::before{content:'';position:absolute;top:-40px;right:-60px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,0.05)}
+.dash-hero::after{content:'✦';position:absolute;bottom:20px;right:180px;font-size:60px;opacity:0.06;font-family:'Cormorant Garamond',serif}
+.dash-inner{max-width:1200px;margin:0 auto;position:relative}
+.dash-greeting{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:0.7;margin-bottom:6px}
+.dash-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:500;margin-bottom:4px}
+.dash-subtitle{font-size:14px;opacity:0.75}
+.dash-date{font-size:12px;opacity:0.6;margin-top:4px}
+
+.section{max-width:1200px;margin:0 auto;padding:2rem 2rem}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;margin-bottom:1.25rem;color:var(--text-primary);display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border-light)}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:2rem}
+.stat-card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;transition:all .2s;cursor:default}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-icon{width:38px;height:38px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:18px}
+.stat-trend{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500}
+.trend-up{background:#e8f5e9;color:#2e7d32}
+.trend-down{background:#fce8e6;color:#c62828}
+.stat-value{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;line-height:1}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:4px}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow-sm)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* PATIENT TABLE */
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:500;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border-light);background:var(--cream)}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background .15s}
+tbody tr:hover{background:var(--sage-light)}
+tbody td{padding:11px 14px;font-size:13.5px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;gap:4px}
+.badge-vata{background:#ede7f6;color:#4527a0}
+.badge-pitta{background:#fff3e0;color:#e65100}
+.badge-kapha{background:#e1f5fe;color:#01579b}
+.badge-vp{background:#f3e5f5;color:#6a1b9a}
+.badge-pk{background:#fff8e1;color:#f57f17}
+.badge-vk{background:#e8f5e9;color:#1b5e20}
+.badge-green{background:#e8f5e9;color:#2e7d32}
+.badge-amber{background:#fff8e1;color:#f57f17}
+.badge-red{background:#fce8e6;color:#c62828}
+.dosha-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+/* DIET CHART BUILDER */
+.builder-layout{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.food-search-box{position:relative}
+.food-search-box input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:13.5px;font-family:'DM Sans',sans-serif;background:var(--white);outline:none;transition:border-color .2s}
+.food-search-box input:focus{border-color:var(--sage)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text-muted)}
+.food-list{max-height:340px;overflow-y:auto;margin-top:8px}
+.food-item{padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border-light)}
+.food-item:hover{background:var(--sage-light)}
+.food-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.food-meta{font-size:11px;color:var(--text-muted);margin-top:2px;display:flex;gap:8px}
+.rasa-tag{padding:1px 6px;border-radius:3px;font-size:10px;background:var(--saffron-light);color:var(--earth)}
+.meal-slots{display:flex;flex-direction:column;gap:10px}
+.meal-slot{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden}
+.meal-header{padding:12px 16px;background:var(--cream);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-light)}
+.meal-time{font-size:11px;color:var(--text-muted)}
+.meal-name{font-size:14px;font-weight:500}
+.meal-body{padding:12px 16px}
+.meal-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border-light)}
+.meal-row:last-child{border-bottom:none}
+.meal-food-name{flex:1;font-size:13px}
+.meal-qty{font-size:12px;color:var(--text-muted);min-width:60px;text-align:right}
+.meal-cal{font-size:12px;color:var(--saffron);min-width:50px;text-align:right}
+.btn-remove{width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.btn-remove:hover{background:#fce8e6;border-color:#e57373;color:#c62828}
+.add-food-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px dashed var(--sage-mid);border-radius:var(--radius-sm);background:transparent;cursor:pointer;font-size:12px;color:var(--sage);margin-top:8px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.add-food-btn:hover{background:var(--sage-light)}
+
+/* NUTRIENT PANEL */
+.nutrient-panel{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem;position:sticky;top:80px}
+.nutrient-bar{margin-bottom:12px}
+.nutrient-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar-track{height:6px;background:var(--border-light);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.dosha-meter{display:flex;gap:6px;margin-top:14px}
+.dosha-pill{flex:1;text-align:center;padding:8px 4px;border-radius:var(--radius-md);font-size:11px;font-weight:500}
+.pill-vata{background:#ede7f6;color:#4527a0}
+.pill-pitta{background:#fff3e0;color:#e65100}
+.pill-kapha{background:#e1f5fe;color:#01579b}
+.dosha-val{display:block;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600}
+
+/* PATIENT MODULE */
+.patient-profile{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.patient-card-left{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1.5rem;text-align:center}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--sage);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:28px;color:#fff;font-weight:500}
+.patient-name-lg{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500}
+.patient-sub{font-size:12px;color:var(--text-muted)}
+.profile-badge{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 12px;border-radius:20px;font-size:12px}
+.param-list{margin-top:18px;text-align:left}
+.param-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.param-label{color:var(--text-muted)}
+.param-val{font-weight:500}
+.patient-tabs{display:flex;gap:4px;margin-bottom:16px}
+.ptab{padding:7px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text-secondary);transition:all .2s}
+.ptab.active{background:var(--sage);color:#fff;border-color:var(--sage)}
+
+/* FOOD DB */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filter-chip{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:12.5px;color:var(--text-secondary);transition:all .2s;font-family:'DM Sans',sans-serif}
+.filter-chip.active{background:var(--sage);color:#fff;border-color:var(--sage)}
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.food-db-card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:1rem 1.25rem;transition:all .2s;cursor:pointer}
+.food-db-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--sage-mid)}
+.food-db-name{font-size:14px;font-weight:500;margin-bottom:4px}
+.food-db-category{font-size:11px;color:var(--text-muted);margin-bottom:10px}
+.food-props{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.prop-tag{padding:2px 8px;border-radius:3px;font-size:10.5px;font-weight:500}
+.prop-hot{background:#fff3e0;color:#bf360c}
+.prop-cold{background:#e3f2fd;color:#0d47a1}
+.prop-easy{background:#e8f5e9;color:#1b5e20}
+.prop-hard{background:#fce4ec;color:#880e4f}
+.nutrient-mini{display:flex;gap:10px}
+.nmini{font-size:11px;color:var(--text-muted);text-align:center}
+.nmini strong{display:block;font-size:13px;color:var(--text-primary);font-weight:500}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text-primary);outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--sage)}
+.form-section-title{grid-column:1/-1;font-family:'Cormorant Garamond',serif;font-size:17px;padding-top:8px;border-top:1px solid var(--border-light);color:var(--sage-dark)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,32,22,0.45);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-xl);padding:2rem;width:560px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500}
+.modal-close{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:18px;color:var(--text-muted);display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--cream-dark)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sage-dark);color:#fff;padding:12px 20px;border-radius:var(--radius-md);font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--border-light)}
+::-webkit-scrollbar-thumb{background:var(--sage-mid);border-radius:3px}
+
+/* PRINT / EXPORT section */
+.chart-preview{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:2rem;font-size:13px}
+.chart-preview-header{text-align:center;margin-bottom:1.5rem;border-bottom:2px solid var(--sage);padding-bottom:1rem}
+.chart-preview-header h2{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--sage-dark)}
+.chart-preview-header p{font-size:12px;color:var(--text-muted)}
+.chart-meal-section{margin-bottom:1.25rem}
+.chart-meal-title{font-weight:500;font-size:13.5px;color:var(--sage-dark);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border-light)}
+.chart-food-row{display:flex;padding:4px 0;gap:10px;font-size:12.5px}
+.chart-food-row .fn{flex:1}
+.chart-food-row .fq{min-width:80px;color:var(--text-muted)}
+.chart-food-row .fc{min-width:60px;text-align:right;color:var(--saffron)}
+.chart-totals{margin-top:1.5rem;padding-top:1rem;border-top:2px solid var(--sage);display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.chart-total-item span{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--sage-dark)}
+.chart-total-item small{font-size:11px;color:var(--text-muted)}
+
+/* AYURVEDIC TIPS */
+.tip-card{background:var(--saffron-light);border:1px solid var(--saffron-mid);border-radius:var(--radius-lg);padding:1rem 1.25rem;font-size:13px;color:var(--earth)}
+.tip-card .tip-title{font-weight:500;margin-bottom:4px;font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--earth)}
+
+.empty-state{text-align:center;padding:3rem;color:var(--text-muted)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.4}
+.empty-text{font-size:14px}
+
+/* RECIPE ANALYZER */
+.recipe-ing-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.recipe-ing-row{display:flex;gap:8px;align-items:center}
+.recipe-ing-row input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif}
+.recipe-ing-row input:focus{outline:none;border-color:var(--sage)}
+.recipe-result{background:var(--sage-light);border:1px solid var(--sage-mid);border-radius:var(--radius-lg);padding:1.25rem;margin-top:14px}
+.recipe-result-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
+.recipe-result-item span{display:block;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--sage-dark)}
+.recipe-result-item small{font-size:11px;color:var(--text-muted)}
+
+/* SCHEDULE */
+.schedule-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.day-col{text-align:center}
+.day-header{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.day-num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;margin:0 auto 6px;cursor:pointer;transition:all .2s}
+.day-num:hover{background:var(--sage-light)}
+.day-num.today{background:var(--sage);color:#fff}
+.day-num.has-appt{position:relative}
+.day-num.has-appt::after{content:'';position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--saffron)}
+.appt-list{display:flex;flex-direction:column;gap:6px}
+.appt-item{padding:8px 12px;border-radius:var(--radius-sm);border-left:3px solid;font-size:12.5px}
+.appt-time{font-size:11px;color:var(--text-muted)}
+.appt-name{font-weight:500}
+.appt-type{font-size:11px;margin-top:1px}
+
+/* RESPONSIVE HINT */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.page-header h1{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500}
+.action-row{display:flex;gap:8px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#" onclick="showPage('dashboard')">
+      <div class="logo-mark">V</div>
+      <span class="logo-text">Vaidya<span>Path</span></span>
+    </a>
+    <div class="nav-links">
+      <a onclick="showPage('dashboard')" id="nav-dashboard" class="active">Dashboard</a>
+      <a onclick="showPage('patients')" id="nav-patients">Patients</a>
+      <a onclick="showPage('diet-builder')" id="nav-diet-builder">Diet Builder</a>
+      <a onclick="showPage('food-db')" id="nav-food-db">Food Database</a>
+      <a onclick="showPage('recipes')" id="nav-recipes">Recipe Analyzer</a>
+      <a onclick="showPage('reports')" id="nav-reports">Reports</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-ghost" onclick="openModal('newPatientModal')">+ New Patient</button>
+      <button class="btn-primary" onclick="showPage('diet-builder')">Build Diet Chart</button>
+    </div>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page active">
+  <div class="dash-hero">
+    <div class="dash-inner">
+      <p class="dash-greeting">Namaste, Dr. Priya Sharma</p>
+      <h1 class="dash-title">Welcome to VaidyaPath</h1>
+      <p class="dash-subtitle">Your Ayurvedic Practice Management System</p>
+      <p class="dash-date" id="dashDate"></p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:#e8f5e9">🌿</div>
+          <span class="stat-trend trend-up">+12%</span>
+        </div>
+        <div class="stat-value">148</div>
+        <div class="stat-label">Total Active Patients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:#fff8e1">📋</div>
+          <span class="stat-trend trend-up">+8%</span>
+        </div>
+        <div class="stat-value">34</div>
+        <div class="stat-label">Diet Charts This Month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:#fce4ec">🗓️</div>
+          <span class="stat-trend trend-up">+3</span>
+        </div>
+        <div class="stat-value">9</div>
+        <div class="stat-label">Today's Appointments</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-icon" style="background:#e3f2fd">🍲</div>
+          <span class="stat-trend trend-up">8,240</span>
+        </div>
+        <div class="stat-value">8,240</div>
+        <div class="stat-label">Food Items in Database</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:14px">
+      <div class="card">
+        <div class="section-title" style="font-size:17px;margin-bottom:1rem">Today's Appointments</div>
+        <div class="appt-list">
+          <div class="appt-item" style="border-color:#7b1fa2;background:#f3e5f5">
+            <div class="appt-time">09:00 AM</div>
+            <div class="appt-name">Meera Nair</div>
+            <div class="appt-type" style="color:#7b1fa2">Vata — Follow-up · Diet Review</div>
+          </div>
+          <div class="appt-item" style="border-color:#e65100;background:#fff3e0">
+            <div class="appt-time">10:30 AM</div>
+            <div class="appt-name">Rohan Desai</div>
+            <div class="appt-type" style="color:#e65100">Pitta-Kapha — Initial Consultation</div>
+          </div>
+          <div class="appt-item" style="border-color:#0288d1;background:#e1f5fe">
+            <div class="appt-time">12:00 PM</div>
+            <div class="appt-name">Kavita Iyer</div>
+            <div class="appt-type" style="color:#0288d1">Kapha — Diet Chart Creation</div>
+          </div>
+          <div class="appt-item" style="border-color:var(--sage);background:var(--sage-light)">
+            <div class="appt-time">02:30 PM</div>
+            <div class="appt-name">Arjun Mehta</div>
+            <div class="appt-type" style="color:var(--sage-dark)">Vata-Pitta — Monthly Review</div>
+          </div>
+          <div class="appt-item" style="border-color:#d4853a;background:#fdf3e7">
+            <div class="appt-time">04:00 PM</div>
+            <div class="appt-name">Sunita Patel</div>
+            <div class="appt-type" style="color:#d4853a">Kapha — Diabetic Diet Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="font-size:17px;margin-bottom:1rem">Dosha Distribution</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <span>Vata <span class="badge badge-vata" style="margin-left:6px">48 patients</span></span>
+              <span style="color:var(--text-muted)">32%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:32%;background:#7b1fa2"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <span>Pitta <span class="badge badge-pitta" style="margin-left:6px">54 patients</span></span>
+              <span style="color:var(--text-muted)">36%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:36%;background:#e65100"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <span>Kapha <span class="badge badge-kapha" style="margin-left:6px">31 patients</span></span>
+              <span style="color:var(--text-muted)">21%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:21%;background:#0288d1"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <span>Dual Dosha <span class="badge badge-vp" style="margin-left:6px">15 patients</span></span>
+              <span style="color:var(--text-muted)">10%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:10%;background:#6a1b9a"></div></div>
+          </div>
+        </div>
+
+        <div class="section-title" style="font-size:17px;margin-top:1.5rem;margin-bottom:1rem">Ayurvedic Tips of the Day</div>
+        <div class="tip-card">
+          <p class="tip-title">🌸 Ritucharya Reminder — Grishma Ritu</p>
+          <p>Prescribe cooling foods: coconut water, cucumber, and fennel-based preparations. Reduce spicy, sour, and salty tastes for Pitta-dominant patients this season.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent patients -->
+    <div class="card">
+      <div class="page-header">
+        <div class="section-title" style="font-size:17px;margin-bottom:0;flex:1">Recent Patients</div>
+        <button class="btn-ghost" onclick="showPage('patients')">View All</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th><th>Age/Gender</th><th>Prakriti</th><th>Condition</th><th>Last Visit</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Meera Nair</strong></td><td>38F</td><td><span class="badge badge-vata">Vata</span></td><td>Chronic Fatigue</td><td>Today</td><td><span class="badge badge-green">Active</span></td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px" onclick="showPage('patients')">View</button></td></tr>
+          <tr><td><strong>Rohan Desai</strong></td><td>45M</td><td><span class="badge badge-pk">Pitta-Kapha</span></td><td>Obesity, Diabetes</td><td>Today</td><td><span class="badge badge-green">Active</span></td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px" onclick="showPage('patients')">View</button></td></tr>
+          <tr><td><strong>Kavita Iyer</strong></td><td>52F</td><td><span class="badge badge-kapha">Kapha</span></td><td>Hypothyroid</td><td>Today</td><td><span class="badge badge-green">Active</span></td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px" onclick="showPage('patients')">View</button></td></tr>
+          <tr><td><strong>Arjun Mehta</strong></td><td>29M</td><td><span class="badge badge-vp">Vata-Pitta</span></td><td>IBS</td><td>3 days ago</td><td><span class="badge badge-green">Active</span></td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px" onclick="showPage('patients')">View</button></td></tr>
+          <tr><td><strong>Sunita Patel</strong></td><td>60F</td><td><span class="badge badge-kapha">Kapha</span></td><td>Type 2 Diabetes</td><td>1 week ago</td><td><span class="badge badge-amber">Review</span></td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px" onclick="showPage('patients')">View</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENTS PAGE -->
+<div id="patients" class="page">
+  <div class="section">
+    <div class="page-header">
+      <h1>Patient Management</h1>
+      <div class="action-row">
+        <input type="text" placeholder="🔍  Search patients..." style="padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;width:220px;outline:none" oninput="filterPatients(this.value)">
+        <button class="btn-primary" onclick="openModal('newPatientModal')">+ Add Patient</button>
+      </div>
+    </div>
+
+    <!-- Patient Profile View -->
+    <div class="patient-profile" style="margin-bottom:20px">
+      <div class="patient-card-left">
+        <div class="avatar">MN</div>
+        <div class="patient-name-lg">Meera Nair</div>
+        <div class="patient-sub">Patient ID: VP-2024-001</div>
+        <span class="badge badge-vata profile-badge" style="margin-top:8px">Vata Prakriti</span>
+        <div class="param-list">
+          <div class="param-row"><span class="param-label">Age</span><span class="param-val">38 years</span></div>
+          <div class="param-row"><span class="param-label">Gender</span><span class="param-val">Female</span></div>
+          <div class="param-row"><span class="param-label">Height</span><span class="param-val">162 cm</span></div>
+          <div class="param-row"><span class="param-label">Weight</span><span class="param-val">54 kg</span></div>
+          <div class="param-row"><span class="param-label">BMI</span><span class="param-val">20.6 (Normal)</span></div>
+          <div class="param-row"><span class="param-label">Agni</span><span class="param-val">Vishama (Irregular)</span></div>
+          <div class="param-row"><span class="param-label">Bowel</span><span class="param-val">Once/day (irregular)</span></div>
+          <div class="param-row"><span class="param-label">Water Intake</span><span class="param-val">1.2 L/day</span></div>
+          <div class="param-row"><span class="param-label">Meal Freq</span><span class="param-val">3 meals/day</span></div>
+          <div class="param-row"><span class="param-label">Sleep</span><span class="param-val">Disturbed, 5–6 hrs</span></div>
+          <div class="param-row"><span class="param-label">Dietary Habit</span><span class="param-val">Vegetarian</span></div>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="showPage('diet-builder')">Build Diet Chart</button>
+      </div>
+      <div>
+        <div class="patient-tabs">
+          <button class="ptab active" onclick="switchPTab(this,'health-tab')">Health Profile</button>
+          <button class="ptab" onclick="switchPTab(this,'history-tab')">Diet History</button>
+          <button class="ptab" onclick="switchPTab(this,'notes-tab')">Clinical Notes</button>
+        </div>
+
+        <div id="health-tab" class="card">
+          <div class="section-title" style="font-size:16px;margin-bottom:1rem">Vikruti & Current Condition</div>
+          <div class="three-col" style="margin-bottom:16px">
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon" style="background:#ede7f6">🌬️</div><span class="badge badge-vata">High</span></div>
+              <div class="stat-value" style="font-size:22px">Vata</div>
+              <div class="stat-label">Predominant Vikruti</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon" style="background:#fce4ec">🔥</div><span class="badge badge-green">Balanced</span></div>
+              <div class="stat-value" style="font-size:22px">Pitta</div>
+              <div class="stat-label">Secondary Dosha</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><div class="stat-icon" style="background:#e1f5fe">💧</div><span class="badge badge-green">Low</span></div>
+              <div class="stat-value" style="font-size:22px">Kapha</div>
+              <div class="stat-label">Kapha Status</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div>
+              <div class="section-title" style="font-size:15px;margin-bottom:10px;border:none;padding:0">Chief Complaints</div>
+              <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.9">
+                <li>Chronic fatigue and weakness (Daurbalya)</li>
+                <li>Irregular digestion and bloating</li>
+                <li>Anxiety and sleep disturbances</li>
+                <li>Dry skin and hair fall</li>
+              </ul>
+            </div>
+            <div>
+              <div class="section-title" style="font-size:15px;margin-bottom:10px;border:none;padding:0">Dietary Contraindications</div>
+              <ul style="padding-left:18px;font-size:13.5px;color:var(--text-secondary);line-height:1.9">
+                <li>Avoid raw, dry, and cold foods</li>
+                <li>Limit bitter and astringent tastes</li>
+                <li>No carbonated or ice-cold beverages</li>
+                <li>Avoid late-night meals</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tip-card" style="margin-top:14px">
+            <p class="tip-title">📌 Vata Pacifying Recommendations</p>
+            <p>Favour sweet, sour, and salty tastes. Warm, cooked, moist, and unctuous foods are best. Sesame oil, ghee, warm milk with ashwagandha, and spiced herbal teas are beneficial. Regular meal times are essential.</p>
+          </div>
+        </div>
+
+        <div id="history-tab" class="card" style="display:none">
+          <div class="section-title" style="font-size:16px;margin-bottom:1rem">Diet Chart History</div>
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Calories</th><th>Duration</th><th>Notes</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>10 May 2025</td><td>Vata Pacifying</td><td>1,650 kcal</td><td>30 days</td><td>Good compliance</td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px">View</button></td></tr>
+              <tr><td>10 Apr 2025</td><td>Detox Protocol</td><td>1,400 kcal</td><td>15 days</td><td>Completed successfully</td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px">View</button></td></tr>
+              <tr><td>10 Mar 2025</td><td>General Vata</td><td>1,580 kcal</td><td>30 days</td><td>Minor modifications</td><td><button class="btn-ghost" style="padding:4px 10px;font-size:12px">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="notes-tab" class="card" style="display:none">
+          <div class="section-title" style="font-size:16px;margin-bottom:1rem">Clinical Notes</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:12px;border-left:3px solid var(--sage);background:var(--sage-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">10 May 2025 · Dr. Priya Sharma</div>
+              <p style="font-size:13.5px">Patient reports 40% improvement in fatigue levels. Bowel regularity improved with warm water regimen. Continue Vata-pacifying diet and add Shatavari supplement.</p>
+            </div>
+            <div style="padding:12px;border-left:3px solid var(--saffron);background:var(--saffron-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">10 Apr 2025 · Dr. Priya Sharma</div>
+              <p style="font-size:13.5px">Panchakarma detox completed. Patient tolerated well. Shift to nourishing diet post-detox. Emphasize Ojas-building foods: milk, dates, almonds.</p>
+            </div>
+          </div>
+          <textarea style="width:100%;margin-top:14px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;resize:vertical;min-height:80px" placeholder="Add clinical note..."></textarea>
+          <button class="btn-primary" style="margin-top:8px" onclick="showToast('Note saved successfully')">Save Note</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Table -->
+    <div class="card">
+      <div class="section-title" style="font-size:17px;margin-bottom:1rem">All Patients</div>
+      <div class="filter-bar">
+        <button class="filter-chip active" onclick="setChipActive(this,'pf-all')">All</button>
+        <button class="filter-chip" onclick="setChipActive(this,'pf-vata')">Vata</button>
+        <button class="filter-chip" onclick="setChipActive(this,'pf-pitta')">Pitta</button>
+        <button class="filter-chip" onclick="setChipActive(this,'pf-kapha')">Kapha</button>
+        <button class="filter-chip" onclick="setChipActive(this,'pf-dual')">Dual Dosha</button>
+      </div>
+      <table id="patientTable">
+        <thead>
+          <tr><th>Name</th><th>Age</th><th>Gender</th><th>Prakriti</th><th>Condition</th><th>Last Visit</th><th>Diet Charts</th><th>Status</th></tr>
+        </thead>
+        <tbody id="patientTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DIET BUILDER -->
+<div id="diet-builder" class="page">
+  <div class="section">
+    <div class="page-header">
+      <h1>Diet Chart Builder</h1>
+      <div class="action-row">
+        <select style="padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif">
+          <option>Meera Nair — VP-001</option>
+          <option>Rohan Desai — VP-002</option>
+          <option>Kavita Iyer — VP-003</option>
+          <option>Arjun Mehta — VP-004</option>
+        </select>
+        <button class="btn-ghost" onclick="showPage('reports')">Preview Chart</button>
+        <button class="btn-primary" onclick="showToast('Diet chart saved and sent to patient!')">Save & Send</button>
+      </div>
+    </div>
+
+    <div class="builder-layout">
+      <!-- LEFT: Food Search -->
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div style="font-size:13px;font-weight:500;margin-bottom:10px;color:var(--sage-dark)">Add Food Item</div>
+          <div class="food-search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search 8,000+ foods..." id="foodSearch" oninput="filterFoods(this.value)">
+          </div>
+          <div class="filter-bar" style="margin-top:10px;margin-bottom:0;gap:5px">
+            <button class="filter-chip active" onclick="setChipActive(this,'fc');filterFoods('')" style="font-size:11px;padding:3px 10px">All</button>
+            <button class="filter-chip" onclick="setChipActive(this,'fc');filterFoods('',this.textContent)" style="font-size:11px;padding:3px 10px">Grains</button>
+            <button class="filter-chip" onclick="setChipActive(this,'fc');filterFoods('',this.textContent)" style="font-size:11px;padding:3px 10px">Dairy</button>
+            <button class="filter-chip" onclick="setChipActive(this,'fc');filterFoods('',this.textContent)" style="font-size:11px;padding:3px 10px">Vegetables</button>
+            <button class="filter-chip" onclick="setChipActive(this,'fc');filterFoods('',this.textContent)" style="font-size:11px;padding:3px 10px">Fruits</button>
+            <button class="filter-chip" onclick="setChipActive(this,'fc');filterFoods('',this.textContent)" style="font-size:11px;padding:3px 10px">Spices</button>
+          </div>
+          <div class="food-list" id="foodSearchList"></div>
+        </div>
+
+        <!-- Nutrient Panel -->
+        <div class="nutrient-panel">
+          <div style="font-size:13px;font-weight:500;margin-bottom:12px;color:var(--sage-dark)">Daily Nutrient Summary</div>
+          <div class="nutrient-bar">
+            <div class="nutrient-bar-label"><span>Calories</span><span id="calDisplay">1,240 / 1,650 kcal</span></div>
+            <div class="bar-track"><div class="bar-fill" id="calBar" style="width:75%;background:var(--sage)"></div></div>
+          </div>
+          <div class="nutrient-bar">
+            <div class="nutrient-bar-label"><span>Protein</span><span>48 / 55g</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--saffron)"></div></div>
+          </div>
+          <div class="nutrient-bar">
+            <div class="nutrient-bar-label"><span>Carbohydrates</span><span>180 / 220g</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:82%;background:#0288d1"></div></div>
+          </div>
+          <div class="nutrient-bar">
+            <div class="nutrient-bar-label"><span>Fat</span><span>32 / 45g</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:71%;background:#7b1fa2"></div></div>
+          </div>
+          <div class="nutrient-bar">
+            <div class="nutrient-bar-label"><span>Fibre</span><span>22 / 30g</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:73%;background:var(--gold)"></div></div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-light);padding-top:12px;margin-top:4px">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:500">Dosha Balance Meter</div>
+            <div class="dosha-meter">
+              <div class="dosha-pill pill-vata"><span class="dosha-val">↑</span>Vata</div>
+              <div class="dosha-pill pill-pitta"><span class="dosha-val">→</span>Pitta</div>
+              <div class="dosha-pill pill-kapha"><span class="dosha-val">↓</span>Kapha</div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-light);padding-top:12px;margin-top:12px">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:500">Six Tastes Distribution</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px">
+              <div style="padding:5px 8px;background:var(--sage-light);border-radius:var(--radius-sm);color:var(--sage-dark)">🍯 Madhura (Sweet) · 4 items</div>
+              <div style="padding:5px 8px;background:var(--saffron-light);border-radius:var(--radius-sm);color:var(--earth)">🍋 Amla (Sour) · 2 items</div>
+              <div style="padding:5px 8px;background:#e3f2fd;border-radius:var(--radius-sm);color:#01579b">🧂 Lavana (Salt) · 1 item</div>
+              <div style="padding:5px 8px;background:#fce4ec;border-radius:var(--radius-sm);color:#880e4f">🌶 Katu (Pungent) · 3 items</div>
+              <div style="padding:5px 8px;background:#ede7f6;border-radius:var(--radius-sm);color:#4527a0">🌿 Tikta (Bitter) · 2 items</div>
+              <div style="padding:5px 8px;background:#f3e5f5;border-radius:var(--radius-sm);color:#6a1b9a">🍃 Kashaya (Astringent) · 1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Meal Slots -->
+      <div>
+        <div class="meal-slots" id="mealSlots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOD DATABASE -->
+<div id="food-db" class="page">
+  <div class="section">
+    <div class="page-header">
+      <h1>Food Database</h1>
+      <div class="action-row">
+        <input type="text" placeholder="🔍  Search 8,000+ food items..." id="dbSearch" oninput="filterDB(this.value)" style="padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;width:260px;outline:none">
+        <button class="btn-primary" onclick="openModal('addFoodModal')">+ Add Food Item</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="setChipActive(this,'db')">All Categories</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Cereals & Grains</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Pulses & Legumes</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Dairy</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Vegetables</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Fruits</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Spices & Herbs</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">Non-Veg</button>
+      <button class="filter-chip" onclick="setChipActive(this,'db')">International</button>
+    </div>
+
+    <div class="food-grid" id="foodDbGrid"></div>
+
+    <div style="display:flex;justify-content:center;margin-top:20px;gap:8px">
+      <button class="btn-ghost">← Previous</button>
+      <button class="btn-primary">1</button>
+      <button class="btn-ghost">2</button>
+      <button class="btn-ghost">3</button>
+      <button class="btn-ghost">...</button>
+      <button class="btn-ghost">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPES -->
+<div id="recipes" class="page">
+  <div class="section">
+    <div class="page-header">
+      <h1>Recipe Nutrient Analyzer</h1>
+      <button class="btn-primary" onclick="showToast('Recipe saved to database!')">Save Recipe</button>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title" style="font-size:16px;margin-bottom:1rem">Recipe Details</div>
+        <div class="form-grid" style="margin-bottom:14px">
+          <div class="form-group">
+            <label>Recipe Name</label>
+            <input type="text" value="Moong Dal Khichdi" placeholder="Enter recipe name">
+          </div>
+          <div class="form-group">
+            <label>Servings</label>
+            <input type="number" value="2" min="1" max="20">
+          </div>
+          <div class="form-group">
+            <label>Cuisine Type</label>
+            <select><option>Indian</option><option>South Indian</option><option>Ayurvedic</option><option>International</option></select>
+          </div>
+          <div class="form-group">
+            <label>Meal Type</label>
+            <select><option>Breakfast</option><option>Lunch</option><option selected>Dinner</option><option>Snack</option></select>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px;color:var(--text-secondary)">Ingredients</div>
+        <div class="recipe-ing-list" id="ingredientList">
+          <div class="recipe-ing-row">
+            <input type="text" value="Yellow Moong Dal (washed)" placeholder="Food item" style="flex:2">
+            <input type="text" value="60" placeholder="Qty" style="flex:0.5">
+            <select style="flex:0.8;padding:7px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif"><option>grams</option><option>ml</option><option>cups</option><option>tbsp</option><option>tsp</option></select>
+            <button class="btn-remove" onclick="this.closest('.recipe-ing-row').remove()">×</button>
+          </div>
+          <div class="recipe-ing-row">
+            <input type="text" value="Rice (raw)" placeholder="Food item" style="flex:2">
+            <input type="text" value="50" placeholder="Qty" style="flex:0.5">
+            <select style="flex:0.8;padding:7px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif"><option>grams</option></select>
+            <button class="btn-remove" onclick="this.closest('.recipe-ing-row').remove()">×</button>
+          </div>
+          <div class="recipe-ing-row">
+            <input type="text" value="Ghee (cow's)" placeholder="Food item" style="flex:2">
+            <input type="text" value="10" placeholder="Qty" style="flex:0.5">
+            <select style="flex:0.8;padding:7px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif"><option>grams</option><option>ml</option></select>
+            <button class="btn-remove" onclick="this.closest('.recipe-ing-row').remove()">×</button>
+          </div>
+          <div class="recipe-ing-row">
+            <input type="text" value="Cumin seeds" placeholder="Food item" style="flex:2">
+            <input type="text" value="2" placeholder="Qty" style="flex:0.5">
+            <select style="flex:0.8;padding:7px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif"><option>tsp</option></select>
+            <button class="btn-remove" onclick="this.closest('.recipe-ing-row').remove()">×</button>
+          </div>
+          <div class="recipe-ing-row">
+            <input type="text" value="Turmeric powder" placeholder="Food item" style="flex:2">
+            <input type="text" value="0.5" placeholder="Qty" style="flex:0.5">
+            <select style="flex:0.8;padding:7px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif"><option>tsp</option></select>
+            <button class="btn-remove" onclick="this.closest('.recipe-ing-row').remove()">×</button>
+          </div>
+        </div>
+        <button class="add-food-btn" onclick="addIngredient()">+ Add Ingredient</button>
+
+        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="analyzeRecipe()">Analyze Nutrients</button>
+
+        <div class="recipe-result" id="recipeResult" style="display:none">
+          <div style="font-size:13px;font-weight:500;margin-bottom:10px;color:var(--sage-dark)">Per Serving Analysis — Moong Dal Khichdi</div>
+          <div class="recipe-result-grid">
+            <div class="recipe-result-item"><span>312</span><small>Calories (kcal)</small></div>
+            <div class="recipe-result-item"><span>14.2g</span><small>Protein</small></div>
+            <div class="recipe-result-item"><span>52g</span><small>Carbs</small></div>
+            <div class="recipe-result-item"><span>6.8g</span><small>Fat</small></div>
+            <div class="recipe-result-item"><span>4.5g</span><small>Fibre</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="font-size:16px;margin-bottom:1rem">Ayurvedic Analysis</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="padding:10px 14px;background:var(--sage-light);border-radius:var(--radius-md);border:1px solid var(--sage-mid)">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Dominant Rasa (Taste)</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--sage-dark)">Madhura (Sweet) · Lavana (Salty)</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="padding:10px 14px;background:var(--cream-dark);border-radius:var(--radius-md)">
+              <div style="font-size:11px;color:var(--text-muted)">Virya (Potency)</div>
+              <div style="font-size:14px;font-weight:500;margin-top:2px">Ushna (Warm)</div>
+            </div>
+            <div style="padding:10px 14px;background:var(--cream-dark);border-radius:var(--radius-md)">
+              <div style="font-size:11px;color:var(--text-muted)">Digestibility</div>
+              <div style="font-size:14px;font-weight:500;margin-top:2px">Laghu (Light)</div>
+            </div>
+            <div style="padding:10px 14px;background:var(--cream-dark);border-radius:var(--radius-md)">
+              <div style="font-size:11px;color:var(--text-muted)">Vipaka</div>
+              <div style="font-size:14px;font-weight:500;margin-top:2px">Madhura</div>
+            </div>
+            <div style="padding:10px 14px;background:var(--cream-dark);border-radius:var(--radius-md)">
+              <div style="font-size:11px;color:var(--text-muted)">Agni Effect</div>
+              <div style="font-size:14px;font-weight:500;margin-top:2px">Deepana</div>
+            </div>
+          </div>
+
+          <div style="padding:10px 14px;background:var(--saffron-light);border-radius:var(--radius-md);border:1px solid var(--saffron-mid)">
+            <div style="font-size:12px;color:var(--earth);font-weight:500;margin-bottom:6px">Dosha Suitability</div>
+            <div style="display:flex;gap:8px">
+              <span class="badge badge-vata">✓ Vata</span>
+              <span class="badge badge-pitta">✓ Pitta</span>
+              <span class="badge badge-kapha" style="opacity:0.5">~ Kapha</span>
+            </div>
+          </div>
+
+          <div style="padding:10px 14px;background:var(--gold-light);border-radius:var(--radius-md);border:1px solid #f0d060">
+            <div style="font-size:12px;color:var(--earth);font-weight:500;margin-bottom:4px">Therapeutic Indication</div>
+            <div style="font-size:13px;color:var(--text-secondary)">Convalescence, post-illness recovery, digestive disorders, Agni deepana, Pathya Ahara for most conditions.</div>
+          </div>
+
+          <div style="padding:10px 14px;background:#fce4ec;border-radius:var(--radius-md);border:1px solid #f48fb1">
+            <div style="font-size:12px;color:#880e4f;font-weight:500;margin-bottom:4px">⚠️ Viruddha Ahara Alert</div>
+            <div style="font-size:13px;color:#c2185b">No incompatible combinations detected in this recipe.</div>
+          </div>
+
+          <div style="font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--sage-dark);margin-top:4px;font-style:italic;padding:8px 0;border-top:1px solid var(--border-light)">
+            "Moong dal khichdi is considered the ideal Pathya Ahara — the most wholesome of all prepared foods." — Charaka Samhita
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="page">
+  <div class="section">
+    <div class="page-header">
+      <h1>Diet Chart Preview & Export</h1>
+      <div class="action-row">
+        <select style="padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif">
+          <option>Meera Nair — VP-001</option>
+        </select>
+        <button class="btn-ghost" onclick="showToast('Printing diet chart...')">🖨 Print</button>
+        <button class="btn-primary" onclick="showToast('PDF downloaded successfully!')">⬇ Export PDF</button>
+      </div>
+    </div>
+
+    <div class="chart-preview">
+      <div class="chart-preview-header">
+        <h2>VaidyaPath Ayurvedic Diet Chart</h2>
+        <p style="margin-top:6px">Patient: <strong>Meera Nair</strong> &nbsp;|&nbsp; Age: 38F &nbsp;|&nbsp; Prakriti: <strong>Vata</strong> &nbsp;|&nbsp; Period: 1 June – 30 June 2025</p>
+        <p>Prescribed by: Dr. Priya Sharma, B.A.M.S. &nbsp;|&nbsp; Clinic: Arogya Ayurveda Centre, Mumbai</p>
+      </div>
+
+      <div style="background:var(--sage-light);border:1px solid var(--sage-mid);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:16px;font-size:12.5px;color:var(--sage-dark)">
+        <strong>Dietary Guidelines:</strong> Favour warm, freshly cooked, moist foods. Eat at regular times. Avoid cold, raw, leftover foods. Warm water/herbal tea throughout the day.
+      </div>
+
+      <div id="chartPreviewBody"></div>
+
+      <div class="chart-totals">
+        <div class="chart-total-item"><span>1,648</span><small>Total Calories (kcal)</small></div>
+        <div class="chart-total-item"><span>56g</span><small>Protein</small></div>
+        <div class="chart-total-item"><span>218g</span><small>Carbohydrates</small></div>
+        <div class="chart-total-item"><span>44g</span><small>Fat (incl. healthy)</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="newPatientModal" onclick="if(event.target===this)closeModal('newPatientModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Add New Patient</h2>
+      <button class="modal-close" onclick="closeModal('newPatientModal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>First Name</label><input type="text" placeholder="Enter first name"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" placeholder="Enter last name"></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+      <div class="form-group"><label>Gender</label><select><option>Female</option><option>Male</option><option>Other</option></select></div>
+      <div class="form-group"><label>Contact Number</label><input type="tel" placeholder="+91 00000 00000"></div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="patient@email.com"></div>
+      <div class="form-section-title">Ayurvedic Assessment</div>
+      <div class="form-group"><label>Prakriti (Dosha)</label><select><option>Vata</option><option>Pitta</option><option>Kapha</option><option>Vata-Pitta</option><option>Pitta-Kapha</option><option>Vata-Kapha</option><option>Sama (Tridosha)</option></select></div>
+      <div class="form-group"><label>Agni (Digestive Fire)</label><select><option>Sama (Balanced)</option><option>Vishama (Irregular)</option><option>Tikshna (Sharp)</option><option>Manda (Slow)</option></select></div>
+      <div class="form-group"><label>Dietary Preference</label><select><option>Vegetarian</option><option>Vegan</option><option>Eggetarian</option><option>Non-Vegetarian</option></select></div>
+      <div class="form-group"><label>Meals Per Day</label><select><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+      <div class="form-group"><label>Water Intake (L/day)</label><input type="number" placeholder="e.g. 2.5" step="0.5"></div>
+      <div class="form-group"><label>Chief Complaint</label><input type="text" placeholder="Primary health concern"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px;justify-content:flex-end">
+      <button class="btn-ghost" onclick="closeModal('newPatientModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveNewPatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addFoodModal" onclick="if(event.target===this)closeModal('addFoodModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Add Food to Database</h2>
+      <button class="modal-close" onclick="closeModal('addFoodModal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1"><label>Food Name</label><input type="text" placeholder="e.g. Mung Bean Sprouts"></div>
+      <div class="form-group"><label>Category</label><select><option>Cereals & Grains</option><option>Pulses</option><option>Dairy</option><option>Vegetables</option><option>Fruits</option><option>Spices</option><option>Non-Veg</option></select></div>
+      <div class="form-group"><label>Cuisine</label><select><option>Indian</option><option>South Indian</option><option>International</option><option>Ayurvedic</option></select></div>
+      <div class="form-section-title">Nutrients (per 100g)</div>
+      <div class="form-group"><label>Calories (kcal)</label><input type="number" placeholder="0"></div>
+      <div class="form-group"><label>Protein (g)</label><input type="number" placeholder="0" step="0.1"></div>
+      <div class="form-group"><label>Carbohydrates (g)</label><input type="number" placeholder="0" step="0.1"></div>
+      <div class="form-group"><label>Fat (g)</label><input type="number" placeholder="0" step="0.1"></div>
+      <div class="form-group"><label>Fibre (g)</label><input type="number" placeholder="0" step="0.1"></div>
+      <div class="form-group"><label>Iron (mg)</label><input type="number" placeholder="0" step="0.1"></div>
+      <div class="form-section-title">Ayurvedic Properties</div>
+      <div class="form-group"><label>Rasa (Taste)</label><select><option>Madhura</option><option>Amla</option><option>Lavana</option><option>Katu</option><option>Tikta</option><option>Kashaya</option></select></div>
+      <div class="form-group"><label>Virya (Potency)</label><select><option>Ushna (Hot)</option><option>Sheeta (Cold)</option></select></div>
+      <div class="form-group"><label>Digestibility</label><select><option>Laghu (Light/Easy)</option><option>Guru (Heavy/Difficult)</option></select></div>
+      <div class="form-group"><label>Dosha Effect</label><select><option>Vata ↓</option><option>Pitta ↓</option><option>Kapha ↓</option><option>VP ↓</option><option>PK ↓</option><option>VK ↓</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px;justify-content:flex-end">
+      <button class="btn-ghost" onclick="closeModal('addFoodModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('addFoodModal');showToast('Food item added to database!')">Add to Database</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// DATA
+const foodData = [
+  {name:"Basmati Rice (cooked)",cat:"Grains",cal:130,prot:2.7,carb:28,fat:0.3,rasa:"Madhura",virya:"Sheeta",digest:"Laghu",dosha:"VPK↓"},
+  {name:"Yellow Moong Dal",cat:"Pulses",cal:347,prot:24.5,carb:59.9,fat:1.2,rasa:"Madhura",virya:"Sheeta",digest:"Laghu",dosha:"VP↓"},
+  {name:"Cow Ghee",cat:"Dairy",cal:900,prot:0,carb:0,fat:99.7,rasa:"Madhura",virya:"Sheeta",digest:"Laghu",dosha:"VPK↓"},
+  {name:"Whole Milk (boiled)",cat:"Dairy",cal:61,prot:3.2,carb:4.4,fat:3.7,rasa:"Madhura",virya:"Sheeta",digest:"Guru",dosha:"V↓"},
+  {name:"Ashwagandha Milk",cat:"Dairy",cal:68,prot:3.4,carb:5.2,fat:3.7,rasa:"Tikta",virya:"Ushna",digest:"Laghu",dosha:"V↓"},
+  {name:"Wheat Roti (1 medium)",cat:"Grains",cal:71,prot:2.5,carb:14,fat:0.9,rasa:"Madhura",virya:"Sheeta",digest:"Guru",dosha:"VK↓"},
+  {name:"Sesame Seeds",cat:"Grains",cal:573,prot:17.7,carb:23.5,fat:49.7,rasa:"Madhura",virya:"Ushna",digest:"Guru",dosha:"V↓"},
+  {name:"Cooked Oats (plain)",cat:"Grains",cal:71,prot:2.5,carb:12,fat:1.4,rasa:"Madhura",virya:"Sheeta",digest:"Laghu",dosha:"VP↓"},
+  {name:"Spinach (cooked)",cat:"Vegetables",cal:23,prot:2.9,carb:3.8,fat:0.4,rasa:"Tikta",virya:"Sheeta",digest:"Laghu",dosha:"PK↓"},
+  {name:"Bottle Gourd (cooked)",cat:"Vegetables",cal:14,prot:0.6,carb:3.1,fat:0.1,rasa:"Madhura",virya:"Sheeta",digest:"Laghu",dosha:"VP↓"},
+  {name:"Sweet Potato (boiled)",cat:"Vegetables",cal:90,prot:1.6,carb:20.7,fat:0.1,rasa:"Madhura",virya:"Ushna",digest:"Laghu",dosha:"V↓"},
+  {name:"Carrot (raw/cooked)",cat:"Vegetables",cal:41,prot:0.9,carb:9.6,fat:0.2,rasa:"Madhura",virya:"Ushna",digest:"Laghu",dosha:"V↓"},
+  {name:"Pomegranate",cat:"Fruits",cal:83,prot:1.7,carb:18.7,fat:1.2,rasa:"Madhura-Amla",virya:"Sheeta",digest:"Laghu",dosha:"VPK↓"},
+  {name:"Ripe Banana",cat:"Fruits",cal:89,prot:1.1,carb:22.8,fat:0.3,rasa:"Madhura",virya:"Sheeta",digest:"Guru",dosha:"V↓"},
+  {name:"Amla (Indian Gooseberry)",cat:"Fruits",cal:44,prot:0.9,carb:10.2,fat:0.6,rasa:"Amla",virya:"Sheeta",digest:"Laghu",dosha:"VPK↓"},
+  {name:"Turmeric (dried)",cat:"Spices",cal:354,prot:7.8,carb:64.9,fat:9.9,rasa:"Tikta-Katu",virya:"Ushna",digest:"Laghu",dosha:"KP↓"},
+  {name:"Cumin Seeds",cat:"Spices",cal:375,prot:17.8,carb:44.2,fat:22.3,rasa:"Katu",virya:"Ushna",digest:"Laghu",dosha:"VPK↓"},
+  {name:"Ginger (fresh)",cat:"Spices",cal:80,prot:1.8,carb:17.8,fat:0.8,rasa:"Katu",virya:"Ushna",digest:"Laghu",dosha:"VK↓"},
+  {name:"Chana Dal",cat:"Pulses",cal:364,prot:22.5,carb:60.7,fat:5.6,rasa:"Madhura",virya:"Sheeta",digest:"Guru",dosha:"PK↓"},
+  {name:"Curd / Yoghurt",cat:"Dairy",cal:61,prot:3.1,carb:4.8,fat:3.4,rasa:"Amla",virya:"Ushna",digest:"Guru",dosha:"K↑"},
+  {name:"Coconut Water",cat:"Beverages",cal:19,prot:0.7,carb:3.7,fat:0.2,rasa:"Madhura",virya:"Sheeta",digest:"Laghu",dosha:"VP↓"},
+  {name:"Dates (dried)",cat:"Fruits",cal:277,prot:1.8,carb:75,fat:0.2,rasa:"Madhura",virya:"Sheeta",digest:"Guru",dosha:"V↓"},
+];
+
+const patientData = [
+  {name:"Meera Nair",age:38,gender:"F",dosha:"Vata",condition:"Chronic Fatigue",lastVisit:"Today",charts:12,status:"Active"},
+  {name:"Rohan Desai",age:45,gender:"M",dosha:"Pitta-Kapha",condition:"Obesity, Diabetes",lastVisit:"Today",charts:8,status:"Active"},
+  {name:"Kavita Iyer",age:52,gender:"F",dosha:"Kapha",condition:"Hypothyroid",lastVisit:"Today",charts:15,status:"Active"},
+  {name:"Arjun Mehta",age:29,gender:"M",dosha:"Vata-Pitta",condition:"IBS",lastVisit:"3 days ago",charts:6,status:"Active"},
+  {name:"Sunita Patel",age:60,gender:"F",dosha:"Kapha",condition:"Type 2 Diabetes",lastVisit:"1 week ago",charts:20,status:"Review"},
+  {name:"Ravi Kumar",age:35,gender:"M",dosha:"Pitta",condition:"GERD, Acidity",lastVisit:"2 weeks ago",charts:5,status:"Active"},
+  {name:"Priya Joshi",age:42,gender:"F",dosha:"Vata",condition:"Anxiety, Insomnia",lastVisit:"2 weeks ago",charts:9,status:"Active"},
+  {name:"Anil Shah",age:55,gender:"M",dosha:"Kapha",condition:"High Cholesterol",lastVisit:"1 month ago",charts:11,status:"Review"},
+  {name:"Deepa Rao",age:33,gender:"F",dosha:"Pitta",condition:"PCOS",lastVisit:"3 weeks ago",charts:7,status:"Active"},
+  {name:"Vikram Singh",age:48,gender:"M",dosha:"Vata-Kapha",condition:"Arthritis",lastVisit:"3 weeks ago",charts:4,status:"Active"},
+];
+
+const mealPlan = [
+  {name:"Early Morning",time:"6:00 AM",icon:"🌅",foods:[
+    {name:"Warm water with lemon & honey",qty:"250 ml",cal:15,rasa:"Amla-Madhura"},
+    {name:"Soaked almonds (5–6)",qty:"10 g",cal:58,rasa:"Madhura"},
+    {name:"Triphala churna in warm water",qty:"5 g",cal:5,rasa:"All six"}
+  ]},
+  {name:"Breakfast",time:"8:00 AM",icon:"🌄",foods:[
+    {name:"Wheat roti (2 medium)",qty:"140 g",cal:142,rasa:"Madhura"},
+    {name:"Bottle gourd sabzi (cooked in ghee)",qty:"150 g",cal:65,rasa:"Madhura"},
+    {name:"Cow ghee (1 tsp)",qty:"5 g",cal:45,rasa:"Madhura"},
+    {name:"Warm ginger-cardamom tea",qty:"200 ml",cal:12,rasa:"Katu-Madhura"}
+  ]},
+  {name:"Mid-Morning",time:"10:30 AM",icon:"☕",foods:[
+    {name:"Whole milk (warm, with ashwagandha)",qty:"200 ml",cal:136,rasa:"Madhura"},
+    {name:"Ripe banana",qty:"1 medium (80g)",cal:71,rasa:"Madhura"}
+  ]},
+  {name:"Lunch",time:"12:30 PM",icon:"🍛",foods:[
+    {name:"Basmati rice (cooked)",qty:"180 g",cal:234,rasa:"Madhura"},
+    {name:"Yellow moong dal (cooked)",qty:"120 g",cal:132,rasa:"Madhura"},
+    {name:"Spinach subzi (cooked in ghee)",qty:"100 g",cal:52,rasa:"Tikta"},
+    {name:"Carrot & sweet potato sabzi",qty:"120 g",cal:78,rasa:"Madhura"},
+    {name:"Cow ghee (2 tsp)",qty:"10 g",cal:90,rasa:"Madhura"},
+    {name:"Buttermilk with cumin & rock salt",qty:"200 ml",cal:28,rasa:"Amla-Katu"}
+  ]},
+  {name:"Evening Snack",time:"4:00 PM",icon:"🌿",foods:[
+    {name:"Sesame seed laddoo (1 piece)",qty:"30 g",cal:145,rasa:"Madhura"},
+    {name:"Warm herbal tea (Tulsi-Brahmi)",qty:"200 ml",cal:8,rasa:"Katu-Tikta"}
+  ]},
+  {name:"Dinner",time:"7:00 PM",icon:"🌙",foods:[
+    {name:"Moong dal khichdi (with ghee)",qty:"250 g",cal:280,rasa:"Madhura"},
+    {name:"Steamed vegetables",qty:"100 g",cal:45,rasa:"Various"},
+    {name:"Warm water",qty:"250 ml",cal:0,rasa:"—"}
+  ]},
+];
+
+// PAGE SWITCHING
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const nav=document.getElementById('nav-'+id);
+  if(nav)nav.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// MODAL
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// TOAST
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// TABS
+function switchPTab(el,tabId){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['health-tab','history-tab','notes-tab'].forEach(t=>{
+    const el=document.getElementById(t);
+    if(el)el.style.display=t===tabId?'block':'none';
+  });
+}
+
+// CHIPS
+function setChipActive(el,group){
+  el.closest('.filter-bar,.filter-bar').querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// PATIENT TABLE
+function renderPatientTable(data){
+  const dosaClass={Vata:'badge-vata','Pitta-Kapha':'badge-pk',Kapha:'badge-kapha','Vata-Pitta':'badge-vp','Vata-Kapha':'badge-vk',Pitta:'badge-pitta'};
+  const tbody=document.getElementById('patientTbody');
+  if(!tbody)return;
+  tbody.innerHTML=data.map(p=>`
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age}</td>
+      <td>${p.gender}</td>
+      <td><span class="badge ${dosaClass[p.dosha]||'badge-vata'}">${p.dosha}</span></td>
+      <td>${p.condition}</td>
+      <td>${p.lastVisit}</td>
+      <td>${p.charts} charts</td>
+      <td><span class="badge ${p.status==='Active'?'badge-green':'badge-amber'}">${p.status}</span></td>
+    </tr>
+  `).join('');
+}
+function filterPatients(q){
+  renderPatientTable(patientData.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.condition.toLowerCase().includes(q.toLowerCase())));
+}
+
+// FOOD DB GRID
+function renderFoodDB(data){
+  const grid=document.getElementById('foodDbGrid');
+  if(!grid)return;
+  const propHot=f=>f.virya==='Ushna'?'<span class="prop-tag prop-hot">🔥 Hot</span>':'<span class="prop-tag prop-cold">❄ Cold</span>';
+  const propDigest=f=>f.digest==='Laghu'?'<span class="prop-tag prop-easy">✓ Light</span>':'<span class="prop-tag prop-hard">↑ Heavy</span>';
+  grid.innerHTML=data.map(f=>`
+    <div class="food-db-card" onclick="showToast('Viewing: ${f.name}')">
+      <div class="food-db-name">${f.name}</div>
+      <div class="food-db-category">${f.cat}</div>
+      <div class="food-props">
+        <span class="prop-tag" style="background:var(--saffron-light);color:var(--earth)">${f.rasa}</span>
+        ${propHot(f)}${propDigest(f)}
+        <span class="prop-tag" style="background:var(--sage-light);color:var(--sage-dark)">${f.dosha}</span>
+      </div>
+      <div class="nutrient-mini">
+        <div class="nmini"><strong>${f.cal}</strong>kcal</div>
+        <div class="nmini"><strong>${f.prot}g</strong>Protein</div>
+        <div class="nmini"><strong>${f.carb}g</strong>Carbs</div>
+        <div class="nmini"><strong>${f.fat}g</strong>Fat</div>
+      </div>
+    </div>
+  `).join('');
+}
+function filterDB(q){
+  renderFoodDB(foodData.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())||f.cat.toLowerCase().includes(q.toLowerCase())));
+}
+
+// FOOD SEARCH IN BUILDER
+let dragTarget=null;
+function renderFoodSearch(data){
+  const list=document.getElementById('foodSearchList');
+  if(!list)return;
+  list.innerHTML=data.slice(0,15).map(f=>`
+    <div class="food-item" onclick="addFoodToMeal('${f.name}',${f.cal},'${f.rasa}')">
+      <div class="food-name">${f.name}</div>
+      <div class="food-meta">
+        <span>${f.cal} kcal/100g</span>·
+        <span>${f.prot}g P</span>·
+        <span class="rasa-tag">${f.rasa}</span>·
+        <span style="font-size:10px;color:${f.virya==='Ushna'?'#bf360c':'#0d47a1'}">${f.virya}</span>
+      </div>
+    </div>
+  `).join('');
+}
+function filterFoods(q,cat){
+  let data=foodData;
+  if(q)data=data.filter(f=>f.name.toLowerCase().includes(q.toLowerCase()));
+  if(cat&&cat!=='All')data=data.filter(f=>f.cat.toLowerCase().startsWith(cat.toLowerCase()));
+  renderFoodSearch(data);
+}
+
+// MEAL SLOTS RENDER
+let activeMealIdx=0;
+function renderMealSlots(){
+  const container=document.getElementById('mealSlots');
+  if(!container)return;
+  container.innerHTML=mealPlan.map((meal,i)=>`
+    <div class="meal-slot">
+      <div class="meal-header" style="cursor:pointer" onclick="setActiveMeal(${i})">
+        <span style="font-size:20px">${meal.icon}</span>
+        <div>
+          <div class="meal-name">${meal.name}</div>
+          <div class="meal-time">${meal.time}</div>
+        </div>
+        <div style="margin-left:auto;font-size:12px;color:var(--text-muted)">${meal.foods.reduce((a,f)=>a+f.cal,0)} kcal</div>
+      </div>
+      <div class="meal-body">
+        ${meal.foods.map((f,j)=>`
+          <div class="meal-row">
+            <div class="meal-food-name">${f.name}</div>
+            <div class="meal-qty">${f.qty}</div>
+            <div class="meal-cal">${f.cal} kcal</div>
+            <button class="btn-remove" onclick="removeFoodFromMeal(${i},${j})">×</button>
+          </div>
+        `).join('')}
+        <button class="add-food-btn" onclick="setActiveMeal(${i})">+ Add food to ${meal.name}</button>
+      </div>
+    </div>
+  `).join('');
+}
+function setActiveMeal(i){activeMealIdx=i;}
+function addFoodToMeal(name,cal,rasa){
+  mealPlan[activeMealIdx].foods.push({name,qty:'100 g',cal,rasa});
+  renderMealSlots();
+  showToast(`${name} added to ${mealPlan[activeMealIdx].name}`);
+}
+function removeFoodFromMeal(mealI,foodI){
+  mealPlan[mealI].foods.splice(foodI,1);
+  renderMealSlots();
+}
+
+// CHART PREVIEW
+function renderChartPreview(){
+  const el=document.getElementById('chartPreviewBody');
+  if(!el)return;
+  el.innerHTML=mealPlan.map(meal=>`
+    <div class="chart-meal-section">
+      <div class="chart-meal-title">${meal.icon} ${meal.name} — ${meal.time}</div>
+      ${meal.foods.map(f=>`
+        <div class="chart-food-row">
+          <span class="fn">${f.name}</span>
+          <span class="fq">${f.qty}</span>
+          <span class="fc">${f.cal} kcal</span>
+          <span style="min-width:80px;font-size:11px;color:var(--sage-mid)">${f.rasa}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// RECIPE
+function addIngredient(){
+  const list=document.getElementById('ingredientList');
+  const row=document.createElement('div');
+  row.className='recipe-ing-row';
+  row.innerHTML=`<input type="text" placeholder="Food item" style="flex:2"><input type="text" placeholder="Qty" style="flex:0.5"><select style="flex:0.8;padding:7px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-family:'DM Sans',sans-serif"><option>grams</option><option>ml</option><option>cups</option><option>tbsp</option><option>tsp</option></select><button class="btn-remove" onclick="this.closest('.recipe-ing-row').remove()">×</button>`;
+  list.appendChild(row);
+}
+function analyzeRecipe(){
+  const r=document.getElementById('recipeResult');
+  r.style.display='block';
+  showToast('Nutrient analysis complete!');
+}
+
+// SAVE PATIENT
+function saveNewPatient(){
+  closeModal('newPatientModal');
+  showToast('Patient profile created successfully!');
+}
+
+// DATE
+document.getElementById('dashDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// INIT
+renderPatientTable(patientData);
+renderFoodDB(foodData);
+renderFoodSearch(foodData);
+renderMealSlots();
+renderChartPreview();
+</script>
+</body>
+</html>
